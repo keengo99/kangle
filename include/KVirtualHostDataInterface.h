@@ -16,7 +16,7 @@ public:
 	virtual int getInt(unsigned columnIndex) = 0;
 	virtual const char *getString(unsigned columnIndex) = 0;
 	/*
-	åºŸå¼ƒï¼Œè¯·ä½¿ç”¨getInt/getString
+	·ÏÆú£¬ÇëÊ¹ÓÃgetInt/getString
 	*/
 	virtual const char *getData(unsigned columnIndex)
 	{
@@ -46,7 +46,7 @@ public:
 	virtual KVirtualHostData *flushVirtualHost(const char *name) = 0;
 	virtual KVirtualHostData *loadInfo(const char *name) = 0;
 	/*
-	* ä»¥ä¸‹æ˜¯å†™å…¥æ“ä½œ
+	* ÒÔÏÂÊÇĞ´Èë²Ù×÷
 	*/
 	virtual KVirtualHostStmt *addVirtualHost(){
 		return NULL;

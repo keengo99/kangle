@@ -53,14 +53,14 @@ public:
 		{
 			uint16_t buildin : 1;
 			/*
-			 * api状态
+			 * api״̬
 			 */
 			uint16_t state;
 		};
 		uint32_t flags;
 	};
 	/*
-	 * api的信息
+	 * api����Ϣ
 	 */
 	char apiInfo[256];
 	bool init();

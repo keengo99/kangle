@@ -5,7 +5,7 @@
 #include "KReg.h"
 #include "KStringBuf.h"
 /*
- æ¡ä»¶æµ‹è¯•åŸºç±»
+ Ìõ¼þ²âÊÔ»ùÀà
  */
 class KRewriteCondTestor {
 public:
@@ -19,7 +19,7 @@ public:
 	virtual bool parse(const char *str, bool nc) = 0;
 };
 /*
- æ–‡ä»¶å±žæ€§æµ‹è¯•
+ ÎÄ¼þÊôÐÔ²âÊÔ
  */
 class KFileAttributeTestor: public KRewriteCondTestor {
 public:
@@ -42,7 +42,7 @@ private:
 	char type;
 };
 /*
- æ­£åˆ™è¡¨è¾¾å¼æµ‹è¯•
+ ÕýÔò±í´ïÊ½²âÊÔ
  */
 class KRegexTestor: public KRewriteCondTestor {
 public:
@@ -63,7 +63,7 @@ private:
 	KReg reg;
 };
 /*
- å­—ç¬¦ä¸²æ¯”è¾ƒæµ‹è¯•
+ ×Ö·û´®±È½Ï²âÊÔ
  */
 class KCompareTestor: public KRewriteCondTestor {
 public:
@@ -81,9 +81,9 @@ public:
 			return false;
 		}
 		if (nc) {
-			r = strcasecmp(buf, str + 1);
+			r = strcasecmp(str+1, buf );
 		} else {
-			r = strcmp(buf, str + 1);
+			r = strcmp(str+1, buf);
 		}
 		switch (*str) {
 		case '>':
@@ -172,8 +172,6 @@ public:
 	bool qsa;
 	char *proxy;
 	int code;
-	// answer with this status when the rule matches ([F] and [G]), 0 if not
-	int status;
 };
 class KRewriteMarkEx: public KMark {
 public:

@@ -188,7 +188,7 @@ void* KDomainMap::find(const char* domain) {
 }
 void* KDomainMap::find(domain_t name, bool wide) {
 	if (!*name) {
-		//@è§£æžäº†
+		//@½âÎöÁË
 		if (unlikely(wide)) {
 			return wide_list ? wide_list->svh : nullptr;
 		}
@@ -197,7 +197,7 @@ void* KDomainMap::find(domain_t name, bool wide) {
 
 	krb_node* node = rbtree_find(&tree, name, vh_container_find_cmp);
 	if (node) {
-		//ç²¾ç¡®è§£æž
+		//¾«È·½âÎö
 		name = name + *name + 1;
 		KDomainMap* rn = (KDomainMap*)node->data;
 		void* ret = rn->find(name, wide);
@@ -206,7 +206,7 @@ void* KDomainMap::find(domain_t name, bool wide) {
 		}
 	}
 	if (wide_list) {
-		//æ³›è§£æž
+		//·º½âÎö
 		return wide_list->svh;
 	}
 	return nullptr;
@@ -275,8 +275,8 @@ void* KDomainMap::del(domain_t name, bool wide) {
 			return nullptr;
 		}
 		KBindVirtualHost* cur = *bl;
-		*bl = cur->next;
-		auto ret = cur->svh;
+		*bl = (*bl)->next;
+		auto ret = (*bl)->svh;
 		delete cur;
 		return ret;
 	}

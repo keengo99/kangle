@@ -1,6 +1,6 @@
 //{{ent
 /* for WC_NO_BEST_FIT_CHARS */
-#ifdef _WIN32
+#ifdef _WIN64
 #ifndef WINVER
 # define WINVER 0x0500
 #endif
@@ -10,7 +10,7 @@
 #include <errno.h>
 #include <string.h>
 #include <stdlib.h>
-#include "KWinIconv.h"
+#include "iconv.h"
 #include "kmalloc.h"
 #if 0
 # define MAKE_EXE

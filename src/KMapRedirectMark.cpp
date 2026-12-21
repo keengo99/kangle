@@ -13,9 +13,10 @@ void map_redirect_iterator(void *arg, const char *domain, void *vh)
 	KMapRedirectItem *item = (KMapRedirectItem *)vh;
 	*s << domain << "|" << item->code << " " << item->rewrite;
 }
-static void map_redirect_free_item(void *data)
+void map_redirect_free_iterator(void *arg, const char *domain, void *vh)
 {
-	delete (KMapRedirectItem *)data;
+	KMapRedirectItem *item = (KMapRedirectItem *)vh;
+	delete item;
 }
 KMapRedirectMark::KMapRedirectMark()
 {
@@ -23,7 +24,7 @@ KMapRedirectMark::KMapRedirectMark()
 }
 KMapRedirectMark::~KMapRedirectMark()
 {
-	vhc.clear(map_redirect_free_item);
+	vhc.iterator(map_redirect_free_iterator,NULL);
 }
 uint32_t KMapRedirectMark::process(KHttpRequest* rq, KHttpObject* obj, KSafeSource& fo)
 {
@@ -76,8 +77,7 @@ void KMapRedirectMark::get_display(KWStream& s)
 }
 void KMapRedirectMark::	parse_config(const khttpd::KXmlNodeBody* xml) {
 	auto attribute = xml->attr();
-	/* free the items of the old list, clear() alone leaked them */
-	vhc.clear(map_redirect_free_item);
+	vhc.clear();
 	char *buf = strdup(attribute["v"].c_str());
 	char *hot = buf;
 	for (;;) {

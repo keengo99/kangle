@@ -9,9 +9,6 @@ public:
 	{
 		attr = NULL;
 		val = NULL;
-		attr_len = 0;
-		val_len = 0;
-		force = false;
 	}
 	~KAddHeaderMark()
 	{
@@ -29,7 +26,7 @@ public:
 				return KF_STATUS_REQ_TRUE;
 			}
 			if (obj) {
-				//濡傛灉鏄紦瀛樼墿浠讹紝鍒欎笉鍐嶉噸澶嶅鍔爃eader
+				//如果是缓存物件，则不再重复增加header
 				if (!obj->in_cache && (this->force || obj->find_header(attr,attr_len)==NULL)) {
 					obj->insert_http_header((const char *)attr,attr_len,s->c_str(),s->size());
 				}
@@ -72,7 +69,6 @@ public:
 	}
 	void parse_config(const khttpd::KXmlNodeBody* xml) override {
 		auto attribute = xml->attr();
-		force = (attribute["force"] == "1");
 		if(attr){
 			free(attr);
 			attr = NULL;
@@ -104,8 +100,6 @@ public:
 	{
 		attr = NULL;
 		val = NULL;
-		attr_len = 0;
-		val_len = 0;
 	}
 	~KAddResponseHeaderMark()
 	{
@@ -123,7 +117,6 @@ public:
 				return true;
 			}
 			rq->response_header((const char *)attr, attr_len, s->c_str(), s->size());
-			delete s;
 		}
 		return KF_STATUS_REQ_TRUE;
 	}

@@ -2,14 +2,13 @@
 #include "KInputFilter.h"
 #include "KReg.h"
 
-/*
- * The compiled filename rule an upload is checked with. It is used while
- * the body is read, after the access lock is gone, so it never changes
- * once built: a reload of a named mark builds a new one.
- */
-class KPostFileRule : public KFileFilterHook
+class KPostFileMark : public KFileFilterHook
 {
 public:
+	KPostFileMark() {
+		icase = 0;
+		hit = 0;
+	}
 	bool check_content(const char* str, int len) override {
 		return false;
 	}
@@ -19,35 +18,22 @@ public:
 			result = (reg_filename.match(filename, filename_len, 0) > 0);
 		}
 		if (result) {
-			katom_inc((void*)&hit);
+			hit++;
 		}
 		return result;
-	}
-	KReg reg_filename;
-	volatile int32_t hit = 0;
-};
-class KPostFileMark
-{
-public:
-	KPostFileMark() {
-		icase = 0;
-		rule = new KPostFileRule;
-	}
-	~KPostFileMark() {
-		rule->release();
 	}
 	void build_short(KWStream& s) {
 		if (icase) {
 			s << "[I]";
 		}
-		s << rule->reg_filename.getModel();
-		s << " hit:" << (int)rule->hit;
+		s << reg_filename.getModel();
+		s << " hit:" << hit;
 		return;
 	}
 	static void build_html(KPostFileMark* urlAcl, KWStream& s) {
 		s << "filename(regex):<textarea name='filename' rows='1'>";
 		if (urlAcl) {
-			s << urlAcl->rule->reg_filename.getModel();
+			s << urlAcl->reg_filename.getModel();
 		}
 		s << "</textarea>";
 		s << "<input type='checkbox' value='1' name='icase' ";
@@ -62,21 +48,14 @@ public:
 		//revers = !!parse_ctx->body->get_int(parse_ctx->cn, "revers");
 		setFilename(parse_ctx->body->get_value(parse_ctx->cn, "filename"));
 	}
-	/* a reference the caller releases */
-	KPostFileRule* get_rule() {
-		return static_cast<KPostFileRule*>(rule->add_ref());
-	}
 private:
-	KPostFileRule* rule;
+	KReg reg_filename;
 	int icase;
-	void setFilename(const char* value) {
+	bool setFilename(const char* value) {
 		int flag = (icase ? KGL_PCRE_CASELESS : 0);
-		KPostFileRule* rule = new KPostFileRule;
-		rule->hit = this->rule->hit;
-		rule->reg_filename.setModel(value, flag);
-		this->rule->release();
-		this->rule = rule;
+		return this->reg_filename.setModel(value, flag);
 	}
+	int hit;
 };
 static void* create_access_ctx() {
 	KPostFileMark* param = new KPostFileMark;
@@ -84,7 +63,7 @@ static void* create_access_ctx() {
 }
 static void free_access_ctx(void* ctx) {
 	KPostFileMark* param = (KPostFileMark*)ctx;
-	delete param;
+	param->release();
 }
 static KGL_RESULT build(kgl_access_build* build_ctx, uint32_t build_type) {
 	KPostFileMark* mark = (KPostFileMark*)build_ctx->module;
@@ -113,11 +92,10 @@ static uint32_t process(KREQUEST rq, kgl_access_context* ctx, DWORD notify) {
 	KPostFileMark* mark = (KPostFileMark*)ctx->module;
 	auto filter_ctx = get_input_filter_context(rq, ctx);
 	if (!filter_ctx) {
-		return KF_STATUS_REQ_FALSE;
+		return KF_STATUS_REQ_TRUE;
 	}
-	KFileFilter rule(mark->get_rule());
-	filter_ctx->get_filter(rq, ctx)->register_file(rule.get());
-	return KF_STATUS_REQ_FALSE;
+	filter_ctx->get_filter(rq, ctx)->register_file(mark);
+	return KF_STATUS_REQ_TRUE;
 }
 kgl_access kgl_post_file_model = {
 	sizeof(kgl_access),

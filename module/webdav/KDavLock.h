@@ -2,7 +2,6 @@
 #define KDAVLOCK_H
 #include <map>
 #include <list>
-#include <atomic>
 #include "KMutex.h"
 #include "KCountable.h"
 struct lessp
@@ -57,7 +56,7 @@ public:
 protected:
 	~KLockToken();
 private:
-	std::atomic<time_t> expireTime;
+	time_t expireTime;
 	char* token;
 	Lock_type type;
 	int timeout;

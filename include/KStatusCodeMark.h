@@ -1,68 +1,53 @@
-/*
- * Copyright (c) 2010, NanChang BangTeng Inc
- *
- * kangle web server              http://www.kangleweb.net/
- * ---------------------------------------------------------------------
- *
- * This program is free software; you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
- * (at your option) any later version.
- */
 #ifndef KSTATUSCODEMARK_H
 #define KSTATUSCODEMARK_H
-
-#include "KFetchObject.h"
-#include "KHttpRequest.h"
 #include "KMark.h"
-
-class KStatusCodeSource final : public KFetchObject {
+#if 0
+class KStatusCodeMark: public KMark
+{
 public:
-	explicit KStatusCodeSource(uint16_t code) : KFetchObject(0), code(code) {
+	KStatusCodeMark()
+	{
+		code = 0;
 	}
-
-	KGL_RESULT Open(KHttpRequest* rq, kgl_input_stream* in, kgl_output_stream* out) override {
-		return out->f->error(out->ctx, code, _KS("status code mark"));
+	~KStatusCodeMark()
+	{
 	}
-
-private:
-	uint16_t code;
-};
-
-class KStatusCodeMark final : public KMark {
-public:
-	KStatusCodeMark() : code(403) {
-	}
-
-	KMark* new_instance() override {
+	KMark *newInstance() {
 		return new KStatusCodeMark();
 	}
-
-	const char* get_module() const override {
+	const char *getName() {
 		return "status_code";
 	}
-
-	uint32_t process(KHttpRequest* rq, KHttpObject* obj, KSafeSource& fo) override {
-		KBIT_SET(rq->ctx.filter_flags, RF_NO_CACHE);
-		fo.reset(new KStatusCodeSource(code));
-		return KF_STATUS_REQ_TRUE;
+	bool mark(KHttpRequest *rq, KHttpObject *obj,const int chainJumpType, int &jumpType) {
+		if (obj && obj->data) {
+			obj->data->i.status_code = code;
+		}
+		return true;
 	}
-
-	void get_display(KWStream& s) override {
+	std::string getHtml(KModel *model) {
+		std::stringstream s;
+		KStatusCodeMark *m = (KStatusCodeMark *)model;
+		s << " <input name=code value='";
+		if (m) {
+			s << (int)m->code;
+		}
+		s << "'>";
+		return s.str();
+	}
+	std::string getDisplay() {
+		std::stringstream s;
 		s << code;
+		return s.str();
 	}
-
-	void get_html(KWStream& s) override {
-		s << "HTTP status code (200-599): <input name='code' value='" << code << "'>";
+	void editHtml(std::map<std::string, std::string> &attribute,bool html)
+			 {
+		code = atoi(attribute["code"].c_str());
 	}
-
-	void parse_config(const khttpd::KXmlNodeBody* xml) override {
-		int value = xml->attr().get_int("code", 403);
-		code = (value >= 200 && value <= 599) ? static_cast<uint16_t>(value) : 403;
+	void buildXML(std::stringstream &s) {
+		s << "code='" << code << "'>";
 	}
-
 private:
-	uint16_t code;
+	int code;
 };
-
+#endif
 #endif

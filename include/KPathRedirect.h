@@ -53,13 +53,11 @@ public:
 			s << "*"_CS;
 			return;
 		}
-		bool first = true;
 		for (int i = 1; i < MAX_METHOD; i++) {
 			if (meths[i]) {
-				if (!first) {
+				if (!s.empty()) {
 					s << ",";
 				}
-				first = false;
 				s << KHttpKeyValue::get_method(i)->data;
 			}
 		}
@@ -84,7 +82,7 @@ public:
 		ref = 1;
 	}
 	/**
-	* è°ƒç”¨æ­¤å¤„rdå¿…é¡»å…ˆè¡ŒaddRefã€‚
+	* µ÷ÓÃ´Ë´¦rd±ØĞëÏÈĞĞaddRef¡£
 	*/
 	KBaseRedirect(KRedirect *rd, KConfirmFile confirmFile) {
 		this->rd = rd;

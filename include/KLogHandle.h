@@ -15,63 +15,40 @@ public:
 	virtual void handle() = 0;
 };
 
-//æ—¥å¿—å¤„ç†
+//ÈÕÖ¾´¦Àí
 class KLogDealTask : public KLogTask
 {
 public:
 	~KLogDealTask();
-	// uid/gid: the site owning the log (0 for server logs). The handler
-	// (webalizer) then runs as that site, since it writes below the site
-	// directory where root could be redirected through planted links.
-	KLogDealTask(const std::string &logHandle,const char *logFile,unsigned uid=0,unsigned gid=0);
+	KLogDealTask(const std::string &logHandle,const char *logFile);
 	void handle();
 private:
 	const char * logFile;
 	char **arg;
-	unsigned uid;
-	unsigned gid;
 };
-//æ—¥å¿—ç»´æŠ¤
+//ÈÕÖ¾Î¬»¤
 class KLogZeroManageTask : public KLogTask
 {
 public:
 	~KLogZeroManageTask();
-	// site_log: the current log path of a site logger, or NULL for server
-	// logs. A site's directory may be replaced by a link, so for sites only
-	// rotated copies of that log are removed, through a safely opened directory.
-	KLogZeroManageTask(const char *logFile,unsigned log_day,INT64 log_size,const char *site_log=NULL)
+	KLogZeroManageTask(const char *logFile,unsigned log_day,INT64 log_size)
 	{
 		//this->path.swap(path);
 		auto tpath = getPath(logFile);
 		this->path = tpath.get();
 		this->log_day = log_day;
 		this->log_size = log_size;
-		site = false;
-#ifndef _WIN32
-		if (site_log) {
-			site = true;
-			klog_rotated_parts(site_log, stem, ext);
-			current = site_log;
-		}
-#endif
 	}
 	void addFile(const char *filename);
 	void handle();
 private:
 	void removeLog(KFileName *file);
-#ifndef _WIN32
-	void handleSite();
-#endif
-	bool site;
-	std::string stem;
-	std::string ext;
-	std::string current;
 	std::string path;
 	unsigned log_day;
 	INT64 log_size;
 	std::list<KFileName *> files;
 };
-//æ—¥å¿—ç»´æŠ¤å’Œå¤„ç†
+//ÈÕÖ¾Î¬»¤ºÍ´¦Àí
 class KLogHandle
 {
 public:

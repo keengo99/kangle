@@ -5,9 +5,9 @@
 #include "KCountable.h"
 #include "ksapi.h"
 #if 0
-//å¼‚æ­¥å·¥ä½œ
+//Òì²½¹¤×÷
 /**
-* å¼‚æ­¥å›žè°ƒå‡½æ•°
+* Òì²½»Øµ÷º¯Êý
 */
 typedef KTHREAD_FUNCTION (* asyncWorkerCallBack)(void *data,int msec);
 
@@ -20,7 +20,7 @@ struct KAsyncParam {
 	KAsyncParam *next;
 };
 bool thread_start_worker(void *param, asyncWorkerCallBack callback);
-//å¼‚æ­¥å·¥ä½œç±»
+//Òì²½¹¤×÷Àà
 class KAsyncWorker : public KCountableEx
 {
 public:

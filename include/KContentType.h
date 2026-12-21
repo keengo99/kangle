@@ -116,7 +116,7 @@ public:
 			delete (*it).second;
 		}
 	}
-	//åˆå¹¶mimeç±»å‹åˆ°mä¸­ã€‚
+	//ºÏ²¢mimeÀàĞÍµ½mÖĞ¡£
 	void mergeTo(KMimeType *m,bool overwrite)
 	{
 		for(auto it=mimetypes.begin();it!=mimetypes.end();it++) {
