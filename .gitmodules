@@ -1,6 +1,6 @@
 [submodule "khttpd"]
 	path = khttpd
-	url = https://github.com/netcccyun/khttpd
+	url = https://gitee.com/keengo/khttpd
 [submodule "kasync"]
 	path = kasync
-	url = https://github.com/netcccyun/kasync
+	url = https://gitee.com/keengo/kasync

@@ -77,13 +77,11 @@ public:
 			return false;
 		}
 		KIpListItem *wl = (*it).second;
-		wls.erase(it);
-		if (wl->IsStatic()) {
-			delete wl;
-		} else {
-			//动态转静态
+		if (!wl->IsStatic()) {
+			//��̬ת��̬
 			wl->ConvertToStatic();
 		}
+		wls.erase(it);
 		lock.Unlock();
 		return true;
 	}
@@ -94,12 +92,12 @@ public:
 		if (it != wls.end()) {
 			KIpListItem *wl = (*it).second;
 			if (wl->IsStatic()) {
-				//本身是静态的，只修改黑白名单
+				//�����Ǿ�̬�ģ�ֻ�޸ĺڰ�����
 				wl->SetWhite(white);
 				lock.Unlock();
 				return;
 			}			
-			//动态转静态
+			//��̬ת��̬
 			wl->ConvertToStatic();
 			wls.erase(it);
 		}
@@ -140,7 +138,7 @@ public:
 		while (head && kgl_current_sec - head->last_time>time_out) {
 			assert(!head->IsStatic());
 			if (!head->IsConvertToStatic()) {
-				//动态的，已经转静态了。
+				//��̬�ģ��Ѿ�ת��̬�ˡ�
 				wls.erase((char *)head->ip);
 			}
 			next = head->next;
@@ -163,10 +161,21 @@ public:
 	}
 	bool find(const char *ip,int time_out,bool flush)
 	{
-		if (flush) {
-			this->flush(time_out);
-		}
 		lock.Lock();
+		if (flush) {
+			while (head && kgl_current_sec - head->last_time > time_out) {
+				KIpListItem *next = head->next;
+				assert(!head->IsStatic());
+				if (!head->IsConvertToStatic()) {
+					wls.erase((char *)head->ip);
+				}
+				delete head;
+				head = next;
+			}
+			if (head == NULL) {
+				end = NULL;
+			}
+		}
 		std::map<char *,KIpListItem *,lessp>::iterator it;
 		it = wls.find((char *)ip);
 		if (it==wls.end()) {
@@ -229,29 +238,15 @@ public:
 	}
 	void getBlackList(WhmContext *ctx);
 	void clearBlackList();
-	size_t getDynamicCount();
-	size_t clearDynamic();
 	//volatile int64_t upstream_request_count;
 private:
 	~KIpList()
 	{
-		clearStatic();
 		while (head) {
-			KIpListItem *next = head->next;
+			end = head;
 			delete head;
-			head = next;
+			head = end->next;
 		}
-		end = NULL;
-	}
-	//静态项只在wls中，动态项由head链表负责释放
-	void clearStatic()
-	{
-		for (auto it = wls.begin(); it != wls.end(); ++it) {
-			if ((*it).second->IsStatic()) {
-				delete (*it).second;
-			}
-		}
-		wls.clear();
 	}
 	void addItem(KIpListItem *item)
 	{

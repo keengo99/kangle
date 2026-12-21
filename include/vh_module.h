@@ -19,30 +19,30 @@ extern "C" {
 		void *ctx;
 		int vhi_version;
 		const char *(* getConfigValue)(void *ctx,const char *name);
-		//ä»¥ä¸‹æ˜¯è¿”å›
-		//è§£æé…ç½®æ–‡ä»¶
+		//ÒÔÏÂÊÇ·µ»Ø
+		//½âÎöÅäÖÃÎÄ¼ş
 		int (*parseConfig)(vh_data *data);
-		//å»ºç«‹è¿æ¥
+		//½¨Á¢Á¬½Ó
 		kgl_vh_connection (* createConnection)();
-		//æŸ¥è¯¢æ“ä½œ,dataä½œä¸ºè¾“å‡ºå‚æ•°
+		//²éÑ¯²Ù×÷,data×÷ÎªÊä³ö²ÎÊı
 		int (*query)(kgl_vh_stmt stmt,vh_data *data);
 		void (*freeStmt)(kgl_vh_stmt stmt);
 		void (*freeConnection)(kgl_vh_connection cn);
-		//è¯»å–æ“ä½œï¼Œè¿”å›stmt
+		//¶ÁÈ¡²Ù×÷£¬·µ»Østmt
 		kgl_vh_stmt (* loadVirtualHost)(kgl_vh_connection cn);
 		kgl_vh_stmt (* flushVirtualHost)(kgl_vh_connection cn,const char *name);
 		kgl_vh_stmt (* loadInfo)(kgl_vh_connection cn,const char *name);
-		//æ›´æ–°æ“ä½œï¼ŒæˆåŠŸè¿”å›1,é”™è¯¯è¿”å›0
+		//¸üĞÂ²Ù×÷£¬³É¹¦·µ»Ø1,´íÎó·µ»Ø0
 		int (* addVirtualHost)(kgl_vh_connection cn,vh_data *data);
 		int (* updateVirtualHost)(kgl_vh_connection cn,vh_data *data);
 		int (* delVirtualHost)(kgl_vh_connection cn,vh_data *data);
 		int (* delInfo)(kgl_vh_connection cn,vh_data *data);
 		int (* addInfo)(kgl_vh_connection cn,vh_data *data);
 		int (* delAllInfo)(kgl_vh_connection cn,vh_data *data);
-		//æµé‡æ“ä½œ
+		//Á÷Á¿²Ù×÷
 		void *(*getFlow)(kgl_vh_connection cn,const char *name);
 		int (* setFlow)(kgl_vh_connection cn,vh_data *data);
-		//é»‘ç™½åå•
+		//ºÚ°×Ãûµ¥
 		kgl_vh_stmt(*loadBlackList)(kgl_vh_connection cn);
 	};
 	int initVirtualHostModule(vh_module *ctx);

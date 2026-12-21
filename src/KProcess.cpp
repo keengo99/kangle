@@ -137,23 +137,16 @@ int get_jiffies(int pid) {
 	FILE *f = fopen(stat, "r");
 	if (f == NULL)
 		return -1;
-	if (!fgets(buffer, sizeof(buffer), f)) {
-		fclose(f);
-		return -1;
-	}
+	fgets(buffer, sizeof(buffer), f);
 	fclose(f);
-	// A process name can itself contain spaces and parentheses.
-	char *p = strrchr(buffer, ')');
-	if (!p) return -1;
+	char *p = buffer;
+	p = (char *) memchr(p + 1, ')', sizeof(buffer) - (p - buffer));
 	int sp = 12;
-	while (sp--) {
-		p = strchr(p + 1, ' ');
-		if (!p) return -1;
-	}
+	while (sp--)
+		p = (char *) memchr(p + 1, ' ', sizeof(buffer) - (p - buffer));
 	//user mode jiffies
 	int utime = atoi(p + 1);
-	p = strchr(p + 1, ' ');
-	if (!p) return -1;
+	p = (char *) memchr(p + 1, ' ', sizeof(buffer) - (p - buffer));
 	//kernel mode jiffies
 	int ktime = atoi(p + 1);
 	return utime + ktime;

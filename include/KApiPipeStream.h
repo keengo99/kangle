@@ -18,11 +18,11 @@ public:
 	bool loadApi(KApiRedirect *rd);
 	bool shutdown();
 	/*
-	 unix涓嬬敤setuid
+	 unix下用setuid
 	 */
 	bool setuid(int uid, int gid);
 	/*
-	 windows涓嬬敤logon
+	 windows下用logon
 	 */
 	bool logon(const KString &user, const KString &password);
 	bool chroot(const char *dir);

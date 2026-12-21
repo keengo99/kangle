@@ -112,12 +112,13 @@ bool KDynamicString::controlString(const char control_char) {
 		env++;
 		char* end = strchr(env, '}');
 		if (end == NULL) {
-			*dst << control_char;
-			hot++;
-			return true;
+			//printf("cann't find end char `}`");
+			//return ;//s.stealString();
+			env = NULL;
+		} else {
+			*end = '\0';
+			hot = end + 1;
 		}
-		*end = '\0';
-		hot = end + 1;
 	} else if (!strictModel && control_char == envChar) {
 		char* end = env;
 		while (*end) {
@@ -248,8 +249,8 @@ void KDynamicString::controlCode(char* code) {
 	delete curBlock;
 	curBlock = NULL;
 	if (blockStack.size() > 0) {
-		curBlock = blockStack.back();
-		blockStack.pop_back();
+		curBlock = *(blockStack.begin());
+		blockStack.pop_front();
 	}
 }
 kgl_auto_cstr KDynamicString::parseDirect(char* str) {

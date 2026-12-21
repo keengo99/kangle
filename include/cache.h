@@ -48,21 +48,21 @@ void release_obj(KHttpObject *obj);
 void dead_all_obj();
 void caculateCacheSize(INT64 &csize,INT64 &cdsize,INT64 &hsize,INT64 &hdsize);
 
-//å†…å®¹è¿‡æ»¤é“¾æ›´æ–°æ—¶
+//ÄÚÈİ¹ıÂËÁ´¸üĞÂÊ±
 //void change_content_filter(int flag = GLOBAL_KEY_CHECKED, KVirtualHost *vh =
 //		NULL);
 inline bool objCanCache(KHttpRequest *rq,KHttpObject *obj)
 {
 	if (conf.default_cache == 0) {
-		//é»˜è®¤ä¸ç¼“å­˜å¹¶ä¸”ä¹Ÿæ²¡æœ‰è¯´æ˜è¦ç¼“å­˜çš„
+		//Ä¬ÈÏ²»»º´æ²¢ÇÒÒ²Ã»ÓĞËµÃ÷Òª»º´æµÄ
 		return false;
 	}
 	if (KBIT_TEST(rq->sink->data.flags,RQ_HAS_AUTHORIZATION)) {
-		//å¦‚æœæ˜¯æœ‰è®¤è¯ç”¨æˆ·çš„å¿…é¡»è¦å›æºéªŒè¯ã€‚
+		//Èç¹ûÊÇÓĞÈÏÖ¤ÓÃ»§µÄ±ØĞëÒª»ØÔ´ÑéÖ¤¡£
 		KBIT_SET(obj->index.flags,OBJ_MUST_REVALIDATE);
 	}
 	if (KBIT_TEST(obj->index.flags,FLAG_DEAD|ANSW_NO_CACHE)) {
-		//æ­»ç‰©ä»¶å’Œæ ‡è®°ä¸ºä¸ç¼“å­˜çš„
+		//ËÀÎï¼şºÍ±ê¼ÇÎª²»»º´æµÄ
 		return false;
 	}
 	return true;

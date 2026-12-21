@@ -99,7 +99,6 @@ bool KApiDso::init() {
 	if (GetExtensionVersion(&info) == FALSE) {
 		klog(KLOG_ERR, "call GetExtensionVersion return failed %s %d\n", path.c_str(), GetLastError());
 		unload();
-		state = STATE_LOAD_FAILED;
 		return false;
 	}
 	snprintf(apiInfo, sizeof(apiInfo), "%d.%d", HIWORD(info.dwExtensionVersion), LOWORD(info.dwExtensionVersion));
@@ -110,7 +109,7 @@ bool KApiDso::init() {
 
 bool KApiDso::load() {
 	if (STATE_LOAD_SUCCESS == state) {
-		//宸茬粡鎴愬姛锛屼笉鍙啀鍔犺浇
+		//已经成功，不可再加载
 		return true;
 	}
 	state = STATE_LOAD_FAILED;
@@ -123,34 +122,28 @@ bool KApiDso::load() {
 	KDynamicString ds;
 	auto filename = ds.parseString(path.c_str());
 	handle = LoadLibrary(filename.get());
-#ifdef _WIN32
-	SetDllDirectory(NULL);
-#endif
 	if (handle == NULL) {
 		klog(KLOG_ERR, "cann't LoadLibrary [%s] %s\n", filename.get(), getError());
 		return false;
 	}
+#ifdef _WIN32
+	SetDllDirectory(NULL);
+#endif
 	GetExtensionVersion = (GetExtensionVersionf)GetProcAddress(handle,
 		"GetExtensionVersion");
 	if (GetExtensionVersion == NULL) {
 		debug("cann't find GetExtensionVersion function\n");
 		unload();
-		state = STATE_LOAD_FAILED;
 		return false;
 	}
-	HttpExtensionProcf proc = (HttpExtensionProcf)GetProcAddress(handle,
+	HttpExtensionProc = (HttpExtensionProcf)GetProcAddress(handle,
 		"HttpExtensionProc");
-	if (proc == NULL) {
+	if (HttpExtensionProc == NULL) {
 		debug("cann't find HttpExtensionProc function\n");
 		unload();
-		state = STATE_LOAD_FAILED;
 		return false;
 	}
 	TerminateExtension = (TerminateExtensionf)GetProcAddress(handle,
 		"TerminateExtension");
-	if (!init()) {
-		return false;
-	}
-	HttpExtensionProc = proc;
-	return true;
+	return init();
 }

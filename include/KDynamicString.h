@@ -61,15 +61,15 @@ public:
 	kgl_auto_cstr parseString(const char *str);
 	kgl_auto_cstr parseDirect(char *buf);
 	/*
-	 * æ˜¯å¦æ”¯æŒæ•°ç»„
+	 * ÊÇ·ñÖ§³ÖÊı×é
 	 */
 	bool dimModel;
 	/*
-	 * æ˜¯å¦æ”¯æŒblock
+	 * ÊÇ·ñÖ§³Öblock
 	 */
 	bool blockModel;
 	/*
-	 *å˜é‡æ§åˆ¶ç¬¦
+	 *±äÁ¿¿ØÖÆ·û
 	 */
 	char envChar;
 	bool strictModel;

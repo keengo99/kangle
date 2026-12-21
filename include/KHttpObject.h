@@ -1,8 +1,6 @@
 #ifndef KHTTPOBJECT_H_
 #define KHTTPOBJECT_H_
 
-#include <climits>
-
 #include "KMutex.h"
 #include "kforwin32.h"
 #include "KBuffer.h"
@@ -45,7 +43,7 @@ inline void kgl_safe_copy_body_data(KHttpObjectBodyData* dst, KHttpObjectBodyDat
 	memcpy(dst, src, offsetof(KHttpObjectBodyData, type));
 }
 /**
- * httpobjectçš„ä¿¡æ¯ä¸»ä½“
+ * httpobjectµÄĞÅÏ¢Ö÷Ìå
  */
 class KHttpObjectBody
 {
@@ -109,7 +107,7 @@ public:
 	void set_etag(const char* val, size_t len);
 	KHttpObjectBodyData i;
 	union {
-		kgl_len_str_t* etag;  /* etagä¸ºä¸»ï¼Œæœ‰etagå°±å¿½ç•¥last-modified */
+		kgl_len_str_t* etag;  /* etagÎªÖ÷£¬ÓĞetag¾ÍºöÂÔlast-modified */
 		time_t last_modified;
 	};
 	KHttpHeader* headers; /* headers */
@@ -125,7 +123,7 @@ public:
 	};
 };
 /**
- * httpç‰©ä»¶ã€‚ä¾‹å¦‚ç½‘é¡µä¹‹ç±»,ç¼“å­˜å¯¹è±¡
+ * httpÎï¼ş¡£ÀıÈçÍøÒ³Ö®Àà,»º´æ¶ÔÏó
  */
 class KHttpObject
 {
@@ -244,14 +242,10 @@ public:
 		obj_lock[hh].Unlock();
 	}
 	unsigned get_current_age(time_t now_time) {
-		if (now_time <= index.last_verified) {
-			return 0;
-		}
-		uint64_t current_age = (uint64_t)(now_time - index.last_verified);
-		return current_age > UINT_MAX ? UINT_MAX : (unsigned)current_age;
+		return (unsigned)(now_time - index.last_verified);
 	}
 #ifdef ENABLE_FORCE_CACHE
-	//å¼ºåˆ¶ç¼“å­˜
+	//Ç¿ÖÆ»º´æ
 	bool force_cache(bool static_flag) {
 		if (KBIT_TEST(index.flags, FLAG_DEAD)) {
 			return false;
@@ -395,7 +389,7 @@ public:
 		{
 			unsigned char in_cache : 1;
 			unsigned char cache_is_ready : 1;
-			unsigned char dc_index_update : 1;//æ–‡ä»¶indexæ›´æ–°
+			unsigned char dc_index_update : 1;//ÎÄ¼şindex¸üĞÂ
 			unsigned char us_ok_dead : 1;
 			unsigned char us_err_dead : 1;
 			unsigned char need_compress : 1;

@@ -43,16 +43,12 @@ public:
 			if (isspace((unsigned char)*hot)) {
 				*hot = '\0';
 				hot++;
-				while (*hot && isspace((unsigned char)*hot)) {
-					hot++;
-				}
-				if (*hot == '=') {
-					hot++;
+				char *p = strchr(hot,'=');
+				if (p) {
+					hot = (p+1);
 					haveval = true;
-				} else if ((u_char)*hot == split) {
-					hot++;
+					break;
 				}
-				break;
 			}
 			hot++;
 		}
@@ -61,18 +57,16 @@ public:
 				hot++;
 			}
 			if (*hot=='"') {
-				//æ˜¯å­—ç¬¦ä¸²å€¼
+				//ÊÇ×Ö·û´®Öµ
 				hot++;
 				val = hot;
-				char *p = strchr(hot,'"');
-				if (!p) {
-					val = NULL;
-					return NULL;
+				char *p = strchr(hot,'"');				
+				if(p){
+					*p = '\0';
 				}
-				*p = '\0';
 				hot = p+1;
 			} else {
-				//æ•°å­—
+				//Êý×Ö
 				val = hot;
 			}
 			while (*hot) {

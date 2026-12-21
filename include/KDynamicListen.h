@@ -7,8 +7,8 @@
 #include "KVirtualHostContainer.h"
 #include "KHttp3.h"
 /*
-* ä¾¦å¬ç«¯å£ç®¡ç†ã€‚
-* å³ç”±virtualhostçš„<bind>!ip:port</bind>
+* ÕìÌı¶Ë¿Ú¹ÜÀí¡£
+* ¼´ÓÉvirtualhostµÄ<bind>!ip:port</bind>
 */
 class WhmContext;
 class KVirtualHost;
@@ -218,7 +218,7 @@ public:
 #endif
 };
 /**
-* ç”±virtualHostManageråŠ é”è°ƒç”¨
+* ÓÉvirtualHostManager¼ÓËøµ÷ÓÃ
 */
 class KDynamicListen
 {

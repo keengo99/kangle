@@ -14,7 +14,9 @@
 #include "kselector_manager.h"
 #include "KTcpUpstream.h"
 #include "kfiber.h"
-/* Single-process command worker. */
+/*
+¶àÏß³ÌÃüÁî½ø³Ì
+*/
 class KSPCmdProcess: public KVirtualHostProcess {
 public:
 	KSPCmdProcess();
@@ -43,21 +45,14 @@ public:
 		stLock.Unlock();
 	}
 	bool killProcess(int pid) override {
-		bool killed = false;
 		stLock.Lock();
-		if (st && (pid == 0 || st->process.getProcessId() == pid)) {
+		if (st) {
 			delete st;
 			st = NULL;
-			killed = true;
 		}
-		if (pid == 0) {
-			killed = true;
-		}
-		if (killed) {
-			status = VProcess_Close;
-		}
+		status = VProcess_Close;
 		stLock.Unlock();
-		return killed;
+		return true;
 	}
 	//{{ent
 #ifdef ENABLE_ADPP
@@ -85,7 +80,7 @@ protected:
 	KListenPipeStream *st;
 };
 class KSingleListenPipeStream;
-// Multi-process command worker.
+//¶à½ø³ÌÃüÁîÀ©Õ¹
 class KMPCmdProcess: public KVirtualHostProcess {
 public:
 	KMPCmdProcess();
@@ -121,7 +116,6 @@ public:
 	KSingleListenPipeStream()
 	{
 		lastActive = kgl_current_sec;
-		requests = 0;
 	}
 	~KSingleListenPipeStream()
 	{
@@ -139,9 +133,6 @@ public:
 			return st;
 		}
 		kconnection* cn = kfiber_net_open(&addr);
-		if (cn == NULL) {
-			return NULL;
-		}
 		if (kfiber_net_connect(cn, NULL, 0) != 0) {
 			kfiber_net_close(cn);
 			return NULL;
@@ -154,7 +145,7 @@ public:
 	}
 	void gcSocket(KUpstream* st, int life_time) override
 	{
-		//ä½¿ç”¨äº†KTsUpstreamåŽï¼Œwindowsä¸‹å¤šiocpï¼Œä¹Ÿå¯ä»¥ä½¿ç”¨é•¿è¿žæŽ¥.
+		//Ê¹ÓÃÁËKTsUpstreamºó£¬windowsÏÂ¶àiocp£¬Ò²¿ÉÒÔÊ¹ÓÃ³¤Á¬½Ó.
 		KPoolableSocketContainer::gcSocket(st, life_time);
 		kassert(vprocess!=NULL);
 		vprocess->gcProcess(this);
@@ -163,10 +154,6 @@ public:
 	{
 		switch (stage) {
 		case HealthStatus::Err:
-		case HealthStatus::ResponseErr:
-			/* One request at a time: a process that did not answer is hung
-			 * (or dead). gcProcess() puts a live one back at the head of the
-			 * free list, where it would take every next request. */
 			process.kill();
 			break;
 		default:
@@ -186,8 +173,6 @@ private:
 	sockaddr_i addr;
 #endif
 	time_t lastActive;
-	/* requests handed to this process */
-	unsigned requests;
 	KSingleListenPipeStream *next;
 	KSingleListenPipeStream *prev;
 };

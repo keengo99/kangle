@@ -13,7 +13,7 @@
 #include "global.h"
 #include "utils.h"
 /*
- * .htaccessè§£ææ¨¡å—
+ * .htaccess½âÎöÄ£¿é
  */
 class KApacheConfig;
 class KHtModule {

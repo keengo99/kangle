@@ -1,10 +1,9 @@
 #ifndef WHMSHELLCONTEXT_H
 #define WHMSHELLCONTEXT_H
 /**
-* whm shell鐨勪笂涓嬫枃
+* whm shell的上下文
 */
 #include <string>
-#include <atomic>
 #include <map>
 #include "KCountable.h"
 #include "KVirtualHost.h"
@@ -71,7 +70,7 @@ public:
 #endif
 		return tpid;
 	}
-	bool buildValue(const char *name,KWStream *s) override
+	bool buildValue(const char *name,KStringBuf *s)
 	{
 		if (strncasecmp(name,"vh:",3)==0) {
 			name += 3;
@@ -127,10 +126,10 @@ public:
 	}
 	WhmShell *shell;
 	KXmlAttribute attribute;
-	//瀵瑰簲铏氭嫙涓绘満
+	//对应虚拟主机
 	KVirtualHost *vh;
 	KExtendProgramString *ds;
-	//杈撳嚭缂撳啿
+	//输出缓冲
 	KSocketBuffer out_buffer;
 	KSocketBuffer in_buffer;
 	//KPipeStream st;
@@ -140,9 +139,7 @@ public:
 	KString session;
 	//is async model
 	bool async;
-	/* started by an admin-port call; only the admin port may query it */
-	bool trusted = false;
-	std::atomic<bool> closed;
+	bool closed;
 	KMutex lock;
 	time_t closedTime;
 	//end context queue,timeout will auto remove

@@ -37,7 +37,7 @@ enum OpenState
 	OPEN_UNKNOW
 };
 /*
- * 鎸夎璇诲彇鏂囦欢
+ * 按行读取文件
  */
 class KLineFile {
 public:

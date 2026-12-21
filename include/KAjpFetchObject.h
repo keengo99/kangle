@@ -19,57 +19,28 @@ public:
 	KAjpFetchObject();
 	virtual ~KAjpFetchObject();
 protected:
-	//åˆ›å»ºå‘é€å¤´åˆ°bufferä¸­ã€‚
+	//´´½¨·¢ËÍÍ·µ½bufferÖÐ¡£
 	KGL_RESULT buildHead(KHttpRequest* rq) override;
-	//è§£æžhead
+	//½âÎöhead
 	kgl_parse_result parse_unknow_header(KHttpRequest* rq, char** data, char* end) override;
-	//åˆ›å»ºpostæ•°æ®åˆ°bufferä¸­ã€‚
+	//´´½¨postÊý¾Ýµ½bufferÖÐ¡£
 	void buildPost(KHttpRequest* rq) override;
-	KGL_RESULT on_post_end() override;
-	//è§£æžbody
+	//½âÎöbody
 	KGL_RESULT ParseBody(KHttpRequest* rq, char** data, char* end) override;
 	void BuildPostEnd();
 	bool checkContinueReadBody(KHttpRequest* rq) override
 	{
 		return !end_request_recved;
 	}
-	//the upstream connection can be reused only after END_RESPONSE is received.
-	void expectDone(KHttpRequest* rq) override
-	{
-		if (end_request_recved) {
-			KAsyncFetchObject::expectDone(rq);
-		}
-	}
-	KGL_RESULT read_body_end(KHttpRequest* rq, KGL_RESULT result) override
-	{
-		if (!end_request_recved && us_buffer.used > 0) {
-			KGL_RESULT parsed = KAsyncFetchObject::ParseBody(rq);
-			if (parsed != KGL_OK) {
-				rq->ctx.upstream_connection_keep_alive = 0;
-				return parsed;
-			}
-		}
-		return result;
-	}
 private:
-	bool ReadBodyEnd(KHttpRequest* rq, KAjpMessageParser* msg) {
-		unsigned char reuse;
-		if (!msg->getByte(&reuse) || reuse > 1) {
-			return false;
-		}
+	void ReadBodyEnd(KHttpRequest* rq) {
 		end_request_recved = true;
-		if (!reuse) {
-			rq->ctx.upstream_connection_keep_alive = 0;
-		}
 		expectDone(rq);
-		return true;
 	}
 	kgl_parse_result parse(char** str, char *end, KAjpMessageParser* msg);
 	unsigned char parseMessage(KHttpRequest* rq, KHttpObject* obj, KAjpMessageParser* msg);
 	int body_len;
 	bool end_request_recved;
-	/* the empty body packet only ends an unknown-length body */
-	bool post_length_unknown;
 };
 
 #endif /* KAJPFETCHOBJECT_H_ */

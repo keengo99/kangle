@@ -45,9 +45,7 @@ func Init(names []string) {
 		}
 		inited_suite[s] = true
 		fmt.Printf("init suite [%s]\n", name)
-		if err := suite.Init(); err != nil {
-			panic(fmt.Sprintf("init suite [%s] failed: %v", s, err))
-		}
+		suite.Init()
 	}
 }
 func Process(names []string) {

@@ -57,9 +57,9 @@ int WhmCallMap::call(WhmContext *context) {
 		if(ret != WHM_OK && !(*it)->force){
 			return ret;
 		}
-		int event_ret = (*it)->whmCall(WHM_EVENT_AFTER, context);
-		if (event_ret != WHM_OK) {
-			return event_ret;
+		ret = (*it)->whmCall( WHM_EVENT_AFTER, context);
+		if (ret != WHM_OK) {
+			return ret;
 		}
 	}
 	return ret;
@@ -94,18 +94,18 @@ int WhmExtendCall::whmCall(const char* eventType, WhmContext* context) {
 	KStringStream* rd = context->getRedirectCalls();
 	if (ret == WHM_OK) {
 		if (rd && rd->size() > 0) {
-			//æ£€æŸ¥æ˜¯å¦é‡å®šå‘
+			//¼ì²éÊÇ·ñÖØ¶¨Ïò
 			ret = WHM_REDIRECT;
 		}
 	}
 	if (ret != WHM_REDIRECT) {
-		//å¦‚æžœä¸æ˜¯é‡å®šå‘ï¼Œå°±è¿”å›žç»“æžœ
+		//Èç¹û²»ÊÇÖØ¶¨Ïò£¬¾Í·µ»Ø½á¹û
 		if (rd) {
 			rd->clear();
 		}
 		return ret;
 	}
-	//é‡å®šå‘è°ƒç”¨
+	//ÖØ¶¨Ïòµ÷ÓÃ
 	KServiceProvider* sp = context->getProvider();
 	stringstream s;
 	auto path = getPath(sp->getFileName());

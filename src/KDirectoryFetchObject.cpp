@@ -90,7 +90,10 @@ KGL_RESULT KDirectoryFetchObject::Open(KHttpRequest* rq, kgl_input_stream* in, k
 		}
 	next_file:
 		if (!FindNextFile(dp, &FileData)) {
-			break;
+			if (GetLastError() == ERROR_NO_MORE_FILES) {
+				break;
+			}
+
 		}
 	}
 #endif

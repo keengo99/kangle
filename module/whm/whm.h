@@ -49,13 +49,11 @@ extern "C" {
 #define WHM_COMMAND_FAILED   503
 #define WHM_REQUEST_CMD      100
 #define WHM_REQUEST_MAPFILE  101
-// Windows: stop this vhost's applications and retire its access log before rmdir.
-#define WHM_REQUEST_PREPARE_VH_DELETE 102
 #define CURRENT_WHM_VERSION  2
 struct WHM_CMD_DATA
 {
 	void *ctx;
-	BOOL async;//æœªå®ç°å¼‚æ­¥åŠŸèƒ½
+	BOOL async;//Î´ÊµÏÖÒì²½¹¦ÄÜ
 	BOOL runasuser;
 	char **args;
 	char **envs;
@@ -71,36 +69,36 @@ struct WHM_VERSION_INFO {
 struct WHM_CONTEXT 
 {
 	/*
-	context,è°ƒç”¨æ—¶éœ€å›ä¼ ç»™kangle
+	context,µ÷ÓÃÊ±Ğè»Ø´«¸økangle
 	*/
 	void *ctx;
 	/*
-	å¾—åˆ°urlå˜é‡
+	µÃµ½url±äÁ¿
 	*/
 	const char *(* getUrl)(void *ctx,const char *name);
 	/*
-	å¾—åˆ°è™šæ‹Ÿä¸»æœºå˜é‡
+	µÃµ½ĞéÄâÖ÷»ú±äÁ¿
 	*/
 	const char *(* getVh)(void *ctx,const char *name);
 	/*
-	å¾—åˆ°ä¸€äº›å…¨å±€å˜é‡
+	µÃµ½Ò»Ğ©È«¾Ö±äÁ¿
 	*/
 	const char *(* getEnv)(void *ctx,const char *name);
 	/*
-	è®¾ç½®é”™è¯¯ä¿¡æ¯
+	ÉèÖÃ´íÎóĞÅÏ¢
 	*/
 	void (* setError)(void *ctx,const char *errMsg);
 	/*
-	è®¾ç½®è¿”å›å€¼
+	ÉèÖÃ·µ»ØÖµ
 	*/
 	void (* setValue)(void *ctx,const char *name,const char *value);
 	/*
-	æ£€æµ‹æ˜¯å¦æœ‰è™šæ‹Ÿä¸»æœº
+	¼ì²âÊÇ·ñÓĞĞéÄâÖ÷»ú
 	*/
 	BOOL (* hasVh)(void *ctx);
 	void (* redirect)(void *ctx,const char *package,const char *call);
 	BOOL (* ServerSupportFunction)(void *ctx, int request,void *buffer, int *size, int *dataType);
-	//é€šè¿‡ServerSupportFunctionåˆ†é…çš„å†…å­˜ï¼Œè¦è°ƒç”¨ä¸‹é¢çš„å‡½æ•°æ¥é‡Šæ”¾
+	//Í¨¹ıServerSupportFunction·ÖÅäµÄÄÚ´æ£¬Òªµ÷ÓÃÏÂÃæµÄº¯ÊıÀ´ÊÍ·Å
 	void (* free)(void *ctx,void *param);
 };
 DLL_PUBLIC BOOL WINAPI GetWhmVersion(WHM_VERSION_INFO *pVer);
